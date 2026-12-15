@@ -1,0 +1,32 @@
+services:
+  server:
+    container_name: Collab-code-server
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+      target: runner
+    volumes:
+      - ./server:/app
+      - /app/node_modules        # ← fix this too
+    networks:
+      - Collab-code
+    ports:
+      - "3000:3000"
+
+  client:
+    container_name: Collab-code-client
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+      target: runner
+    # ← no volumes here, the image serves its own build
+    networks:
+      - Collab-code
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+
+networks:
+  Collab-code:
+    driver: bridge
